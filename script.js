@@ -5,20 +5,65 @@ const bookingForm = document.getElementById("bookingForm");
 const lightbox = document.getElementById("lightbox");
 const lightboxImage = document.getElementById("lightboxImage");
 const lightboxClose = document.getElementById("lightboxClose");
+const header = document.querySelector(".header");
+
+function closeMobileMenu() {
+  if (!navMenu || !navToggle) return;
+  navMenu.classList.remove("open");
+  navToggle.setAttribute("aria-expanded", "false");
+
+  if (header) {
+    header.classList.remove("header--hide");
+    header.classList.add("header--show");
+    if (window.scrollY < 80) {
+      header.classList.remove("show-cta");
+    } else {
+      header.classList.add("show-cta");
+    }
+  }
+}
+
+function isMenuOpen() {
+  return !!(navMenu && navMenu.classList.contains("open"));
+}
 
 if (navToggle && navMenu) {
-  navToggle.addEventListener("click", () => {
+  navToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
     const isOpen = navMenu.classList.toggle("open");
     navToggle.setAttribute("aria-expanded", String(isOpen));
+    if (header) {
+      if (isOpen) {
+        header.classList.remove("show-cta");
+      } else if (window.scrollY >= 80) {
+        header.classList.add("show-cta");
+      }
+    }
   });
 
   navMenu.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
-      navMenu.classList.remove("open");
-      navToggle.setAttribute("aria-expanded", "false");
+      closeMobileMenu();
     });
   });
 }
+
+document.addEventListener("click", (e) => {
+  if (!navMenu || !navToggle) return;
+  if (!isMenuOpen()) return;
+
+  const clickedInsideMenu = navMenu.contains(e.target);
+  const clickedToggle = navToggle.contains(e.target);
+  if (!clickedInsideMenu && !clickedToggle) {
+    closeMobileMenu();
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && isMenuOpen()) {
+    closeMobileMenu();
+  }
+});
 
 const translations = {
   en: {
@@ -29,6 +74,7 @@ const translations = {
     "nav.trust": "Trust & Achievements",
     "nav.gallery": "Gallery",
     "nav.contact": "Contact",
+    "header.cta": "Book now",
 
     "hero.eyebrow": "Qatar | Al Sadd",
     "hero.title": "Train Smarter. Play Stronger.",
@@ -162,6 +208,7 @@ const translations = {
     "nav.trust": "الثقة والإنجازات",
     "nav.gallery": "معرض الصور",
     "nav.contact": "اتصل بنا",
+    "header.cta": "احجز الآن",
 
     "hero.eyebrow": "قطر | السد",
     "hero.title": "تدرب بذكاء. العب بقوة.",
@@ -421,4 +468,62 @@ if (lightbox && lightboxImage && galleryImages.length) {
       closeLightbox();
     }
   });
+}
+
+let lastScrollY = window.scrollY;
+let ticking = false;
+
+function handleHeaderOnScroll() {
+  if (!header) return;
+
+  // Desktop-only header hide/show behavior.
+  if (window.innerWidth <= 980) {
+    header.classList.remove("header--hide");
+    header.classList.add("header--show");
+    header.classList.remove("show-cta");
+    lastScrollY = window.scrollY;
+    ticking = false;
+    return;
+  }
+
+  if (navMenu && navMenu.classList.contains("open")) {
+    header.classList.remove("header--hide");
+    header.classList.remove("show-cta");
+    header.classList.add("header--show");
+    lastScrollY = window.scrollY;
+    ticking = false;
+    return;
+  }
+
+  const currentY = window.scrollY;
+  const goingDown = currentY > lastScrollY;
+  const nearTop = currentY < 80;
+
+  if (nearTop) {
+    header.classList.remove("header--hide");
+    header.classList.remove("show-cta");
+    header.classList.add("header--show");
+  } else if (goingDown) {
+    header.classList.add("header--hide");
+    header.classList.remove("header--show");
+    header.classList.add("show-cta");
+  } else {
+    header.classList.remove("header--hide");
+    header.classList.add("header--show");
+    header.classList.add("show-cta");
+  }
+
+  lastScrollY = currentY;
+  ticking = false;
+}
+
+window.addEventListener("scroll", () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(handleHeaderOnScroll);
+});
+
+if (header) {
+  header.classList.add("header--show");
+  header.classList.remove("show-cta");
 }

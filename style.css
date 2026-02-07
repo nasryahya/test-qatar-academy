@@ -98,6 +98,21 @@ a {
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.header {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  will-change: transform;
+}
+
+.header.header--hide {
+  transform: translateY(-110%);
+  opacity: 0.98;
+}
+
+.header.header--show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
 .nav,
 .navbar {
   display: flex;
@@ -163,6 +178,24 @@ a {
   border-radius: 999px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.header-cta {
+  display: none;
+  background: var(--accent);
+  color: #06281f;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+  box-shadow: 0 10px 22px rgba(32, 201, 151, 0.25);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.header.show-cta .header-cta {
+  display: inline-flex;
+  align-items: center;
+  opacity: 1;
 }
 
 .nav-toggle {
@@ -981,6 +1014,16 @@ html[dir="rtl"] h3 {
 }
 
 @media (max-width: 980px) {
+  .header.header--hide {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .header-cta {
+    padding: 7px 12px;
+    font-size: 0.9rem;
+  }
+
   .nav-toggle {
     display: inline-block;
   }
@@ -1009,10 +1052,7 @@ html[dir="rtl"] h3 {
   .media-grid,
   .contact-grid,
   .program-grid,
-  .coach-grid,
-  .trust-grid,
-  .reviews-grid,
-  .gallery-grid {
+  .reviews-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1020,23 +1060,286 @@ html[dir="rtl"] h3 {
     min-height: auto;
   }
 
+  .hero-media::after {
+    background:
+      linear-gradient(110deg, rgba(8, 24, 42, 0.25), rgba(8, 24, 42, 0.1) 46%, rgba(8, 24, 42, 0.22)),
+      radial-gradient(circle at 80% 20%, rgba(117, 186, 240, 0.18), transparent 34%);
+  }
+
+  .hero-general {
+    object-position: center 30%;
+  }
+
   .hero-grid {
     min-height: clamp(560px, 88vh, 760px);
     display: flex;
-    align-items: center;
+    align-items: flex-end;
+    padding-bottom: 1.2rem;
   }
 
   .hero-content {
+    margin-top: 0;
     max-width: 100%;
-    padding: 1rem;
-    margin-top: -0.5rem;
+    padding: 12px;
+    background: rgba(8, 24, 42, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .hero-actions {
+    gap: 10px;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 calc(50% - 10px);
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero-stats {
+    margin-top: 0.8rem;
+    gap: 10px;
+  }
+
+  .hero-stat {
+    min-width: 0;
+    flex: 1 1 calc(33.33% - 10px);
+    text-align: center;
+    padding: 10px 8px;
+  }
+
+  .hero-stat strong {
+    font-size: 16px;
+  }
+
+  .hero-stat span {
+    font-size: 12px;
+  }
+
+  .coach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .coach-card {
+    padding: 12px 10px;
+  }
+
+  .coach-card .avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 16px;
+  }
+
+  .coach-card h3 {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .coach-meta {
+    gap: 6px;
+  }
+
+  .coach-meta span {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+
+  .trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .trust-card {
+    padding: 12px;
+  }
+
+  .trust-card h3 {
+    font-size: 1.02rem;
+  }
+
+  .trust-card p {
+    font-size: 0.92rem;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .gallery img {
-    height: 220px;
+    height: 160px;
   }
 
   .about-video iframe {
     min-height: 320px;
+  }
+}
+
+@media (min-width: 430px) and (max-width: 980px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gallery img {
+    height: 140px;
+  }
+}
+
+@media (max-width: 380px) {
+  .trust-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== HERO TEXT: Crisp + subtle glow (no fog) ===== */
+
+/* 1) ارفع بلوك النص شوي */
+.hero-content {
+  transform: translateY(-18px);
+}
+
+/* موبايل: ارفع أقل */
+@media (max-width: 980px) {
+  .hero-content {
+    transform: translateY(-10px);
+  }
+}
+
+/* 2) لوحة خلف النص (بدون blur) عشان تشيل “الضباب” وتزيد الوضوح */
+.hero-content {
+  position: relative;
+}
+
+.hero-content::before {
+  content: "";
+  position: absolute;
+  inset: -18px -16px;
+  border-radius: 22px;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 18, 30, 0.55),
+    rgba(6, 18, 30, 0.18)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  z-index: -1;
+}
+
+/* 3) ظل/Glow خفيف حول الحروف بدل الضباب الكبير */
+.hero .eyebrow {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(255, 255, 255, 0.12);
+}
+
+.hero h1 {
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(255, 255, 255, 0.1);
+  -webkit-text-stroke: 0.4px rgba(0, 0, 0, 0.25);
+}
+
+.hero .hero-sub {
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.3),
+    0 0 10px rgba(255, 255, 255, 0.08);
+}
+
+/* ===== Requested Practical Overrides ===== */
+
+/* A) Hide baked text on hero image by shifting focus */
+.hero-general {
+  object-position: center 60%;
+}
+
+@media (max-width: 980px) {
+  .hero-general {
+    object-position: center 72%;
+  }
+}
+
+/* B) Crisp hero text with minimal fog */
+.hero .eyebrow,
+.hero h1,
+.hero .hero-sub {
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.35),
+    0 0 6px rgba(255, 255, 255, 0.08);
+}
+
+.hero h1 {
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* C) Mobile grids: 2 columns, very small phones: 1 column */
+@media (max-width: 980px) {
+  .coach-grid,
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .coach-grid,
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .program-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .program-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== HERO TEXT: clean text, NO fog, NO blur ===== */
+
+/* ارفع مكان الكتابة شوي */
+.hero-content {
+  transform: translateY(-52px);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.hero-content::before {
+  content: none !important;
+}
+
+/* العنوان الصغير */
+.hero .eyebrow {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* العنوان الرئيسي */
+.hero h1 {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  -webkit-text-stroke: 0.6px rgba(0, 0, 0, 0.35);
+}
+
+/* النص الوصفي */
+.hero .hero-sub {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* أزرار الهيرو بدون أي تغبيش */
+.hero .btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 768px) {
+  .hero h1 {
+    -webkit-text-stroke: 0.4px rgba(0, 0, 0, 0.3);
   }
 }
